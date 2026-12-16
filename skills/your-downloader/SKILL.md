@@ -264,11 +264,10 @@ them.
   download stops. Automatic captions only with the exact code.
 - `--write-subs` with `--embed-subs` leaves a .vtt file beside the video;
   `--embed-subs` alone does not.
-- `--embed-thumbnail` on an mp4 video removes its chapters for Apple players
-  (QuickTime, iPhone). Use it only for m4a and mp3, where chapters stay.
-- Embedded subtitles can also cost an mp4 its chapters in Apple players
-  (seen on one of two test videos); VLC and most other players show both.
-  If chapters matter more on an iPhone, give the subtitles as a separate .srt.
+- An mp4 keeps its chapters for Apple players (QuickTime, iPhone) together
+  with `--embed-thumbnail` and `--embed-subs` with yt-dlp 2026.12.12 and
+  ffmpeg 9.1; older pairs (ffmpeg 9.0.2) dropped the chapters. If chapters
+  vanish in QuickTime, update yt-dlp and ffmpeg first.
 - `-x` without `--audio-format` keeps whatever the site had (often .opus or
   .webm), which many phones and car players do not open. And
   `-x --audio-format m4a` without `-f "ba[ext=m4a]/ba/b"` takes YouTube's Opus
