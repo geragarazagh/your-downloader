@@ -102,10 +102,12 @@ headings. Options:
   Exit code 4 means there is none; the message lists the languages there are.
   A machine translation is used only with `--translated`; ask first, and say
   that it is a machine translation.
-- `--comments 100`: also the 100 most liked comment threads with their
-  replies; `--sort new` for the newest instead. Comments are slow on big
+- `--comments 100`: also the 100 top comment threads (YouTube's order), up to
+  3 replies in each and 50 in all; `--sort new` for the newest instead. Comments are slow on big
   videos: 100 is a good default, 500 at most.
-- Several links in one call are read one after another.
+- Several links in one call are read one after another: videos only, a
+  playlist or channel link is refused (list its videos first). Videos with the
+  same title write over each other's file.
 
 FOLDER: the Downloads folder when the person wants the text as a file. When
 you only need to read it to answer (a summary, a question), use a temporary
@@ -277,7 +279,8 @@ them.
   falls back to sound only. Write `bv*+ba[language^=de]/bv*+ba/b`.
 - Auto-dubbed YouTube videos carry several «original» caption tracks (one per
   dubbed language). The video's own language is the one that matches its
-  spoken language, not the first in the list; the script picks it.
+  spoken language, not the first in the list; the script picks it when yt-dlp knows that
+  language, else it takes the first and says so (then pass `--lang`).
 - Fetching comments replaces the video's comment count with the number of
   comments fetched; the script reads the details first for that reason.
 - Links and paths with spaces or `&` must be in double quotes. In a Windows
