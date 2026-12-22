@@ -51,21 +51,23 @@ if one tries, tell the person.
 The common part of every download:
 
 ```
-yt-dlp --no-playlist --match-filters "!is_live" --embed-metadata --print after_move:filepath -o "%(title).150B.%(ext)s"
+yt-dlp --no-playlist --match-filters '!is_live' --embed-metadata --print after_move:filepath -o "%(title).150B.%(ext)s"
 ```
 
 `--no-playlist`: a link with `&list=` otherwise downloads the whole playlist.
 `--embed-metadata`: title, author, date, description and chapters go into the
 file. `--print after_move:filepath`: the command prints only the path of each
 saved file. `%(title).150B`: the title, cut to 150 bytes, since long titles
-break on some disks. `--match-filters "!is_live"`: a broadcast still running
-is skipped (it would record until it ends, maybe days); then no path is
-printed: tell the person it is live, and leave the filter out only if they
-want it recorded.
+break on some disks. `--match-filters '!is_live'` (double quotes in Windows' cmd): a broadcast still running
+is skipped (it would record until it ends, maybe days) and no path is
+printed. With no path, look with `--print live_status` before saying so;
+leave the filter out only if the person wants the broadcast recorded.
 
-A long video (over two hours), 4K, or a playlist: first print its size,
-`yt-dlp --no-playlist -f "FORMAT" --print "%(duration_string)s %(filesize_approx)s bytes" "LINK"`,
-and compare it with the free space; tell the person when it is over 5 GB.
+A long video (over two hours), 4K, or a playlist: first run the same command
+with `--print "%(duration_string)s %(filesize_approx)s"` in place of the other
+`--print` (nothing is downloaded then), add up the lines of a playlist and
+compare the bytes with the free space; tell the person when it is over 5 GB.
+`NA` means the site does not say.
 
 | The person wants | Add before the link |
 |---|---|
@@ -89,7 +91,7 @@ Macs or many TVs. Say so when you deliver a 4K file.
 Example, a video for an iPhone:
 
 ```
-yt-dlp --no-playlist --match-filters "!is_live" --embed-metadata --print after_move:filepath -o "%(title).150B.%(ext)s" -P ~/Downloads -t mp4 -f "bv*+ba/b[ext=mp4]/b" "https://www.youtube.com/watch?v=VIDEO_ID"
+yt-dlp --no-playlist --match-filters '!is_live' --embed-metadata --print after_move:filepath -o "%(title).150B.%(ext)s" -P ~/Downloads -t mp4 -f "bv*+ba/b[ext=mp4]/b" "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
 `--skip-download` rows print no path: list the folder to find the file.
