@@ -1,6 +1,6 @@
 {
   "name": "your-downloader",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Downloads video, audio, subtitles and comments from YouTube and other sites with yt-dlp.",
   "author": {
     "name": "Herman Harazha",
