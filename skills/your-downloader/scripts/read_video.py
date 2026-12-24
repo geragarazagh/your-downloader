@@ -17,7 +17,7 @@ usage: python3 read_video.py [options] URL [URL ...]
   -h, --help        this text
 
 Prints the path of each file written. Notes (no transcript in that language,
-only a machine translation exists) go to stderr. Exit codes: 0 done, 1 yt-dlp
+only a machine translation exists, the comments could not be read) go to stderr. Exit codes: 0 done, 1 yt-dlp
 failed (its error is printed in full), 2 wrong arguments, 3 yt-dlp not found,
 4 no transcript in the language given with --lang (nothing written; the note
 lists the tracks there are).
@@ -245,6 +245,8 @@ def read(url, a, extra):
         with open(ij, "w", encoding="utf-8") as f:
             json.dump(info, f)
         code, auto, note = pick_track(info, a["lang"], a["translated"])
+        # elsewhere the «automatic» list holds a site's ordinary tracks (pick_track)
+        machine = auto and (info.get("extractor_key") or "").lower().startswith("youtube")
         if a["lang"] and not code:
             raise NoTrack(note)
         text = ""
@@ -255,11 +257,9 @@ def read(url, a, extra):
             subs = [os.path.join(tmp, f) for f in os.listdir(tmp)
                     if f.startswith("sub.") and f.rsplit(".", 1)[-1] in ("json3", "vtt", "srt")]
             if subs:
-                text = transcript(subs[0], info.get("chapters"), auto)
+                text = transcript(subs[0], info.get("chapters"), machine)
             else:
                 note = f"the {code} track came in a format this script does not read"
-        # elsewhere the «automatic» list holds a site's ordinary tracks (pick_track)
-        machine = auto and (info.get("extractor_key") or "").lower().startswith("youtube")
         if machine and text and not note:
             note = "the transcript is automatic captions: words can be misheard"
         if note:

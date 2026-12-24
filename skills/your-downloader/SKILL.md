@@ -74,8 +74,8 @@ compare the bytes with the free space; tell the person when it is over 5 GB.
 | a video that plays everywhere (phone, iPhone, TV, QuickTime, any player) | `-t mp4 -f "bv*+ba/b[ext=mp4]/b"` |
 | the same, smaller: at most 720p or 480p | `-t mp4 -f "bv*+ba/b[ext=mp4]/b" -S res:720` (or `res:480`) |
 | the highest quality, 4K | `-f "bv*+ba/b" -S res,fps,acodec:aac --merge-output-format mp4` |
-| only the sound, m4a (no quality lost) | `-f "ba[ext=m4a]/ba/b" -x --audio-format m4a --embed-thumbnail` |
-| only the sound, mp3 | `-t mp3 --audio-quality 0 --embed-thumbnail` |
+| only the sound, m4a (no quality lost) | `-f "ba[ext=m4a]/ba" -x --audio-format m4a --embed-thumbnail` |
+| only the sound, mp3 | `-f ba -x --audio-format mp3 --audio-quality 0 --embed-thumbnail` |
 | subtitles inside the video | a video row plus `--embed-subs --sub-langs "en.*"` («Subtitles») |
 | only the subtitle file | `--skip-download --write-subs --sub-langs "en.*" --convert-subs srt` |
 | a part of the video, 1:30 to 2:45 | a video or sound row plus `--download-sections "*1:30-2:45" --no-embed-chapters`, and the name `-o "%(title).150B (%(section_start)d-%(section_end)d s).%(ext)s"` |
@@ -83,9 +83,10 @@ compare the bytes with the free space; tell the person when it is over 5 GB.
 | sponsor segments cut out (YouTube) | a video or sound row plus `--sponsorblock-remove sponsor,selfpromo` |
 | the video in another audio language (dubbed videos) | `-t mp4 -f "bv*+ba[language^=de]/bv*+ba/b"` with that language's code |
 
-The two sound rows delete the file they took the sound from. When this folder
-already holds the same title as a video, add `-k` to them: on a site without a
-separate sound track that file is the person's video.
+`Requested format is not available` in a sound row: the site has no separate
+sound track. Put `-f b -k` in place of the row's `-f …`: the sound is taken out
+of the whole video, and `-k` keeps that video, which may be the one the person
+saved before (without it yt-dlp deletes it). Say that the video lies there too.
 
 «Plays everywhere» is H.264 video with AAC sound in mp4, up to 1080p on
 YouTube. The highest quality on YouTube is usually AV1: it plays in browsers,
@@ -131,7 +132,8 @@ FOLDER: the Downloads folder when the person wants the text as a file. When
 you only need to read it to answer (a summary, a question), use a temporary
 folder and delete the file afterwards. Read the whole file before answering;
 quote only what is in it. When the heading says «automatic captions», the
-words were heard by a machine: say so with a quote. Exit code 1 prints yt-dlp's error: see «When it
+words were heard by a machine: say so with a quote. A note that the comments
+could not be read names yt-dlp's error, and the file holds the rest. Exit code 1 prints yt-dlp's error: see «When it
 fails».
 
 No transcript at all («no subtitles or captions on the site»): the text exists
@@ -296,7 +298,7 @@ them.
   vanish in QuickTime, update yt-dlp and ffmpeg first.
 - `-x` without `--audio-format` keeps whatever the site had (often .opus or
   .webm), which many phones and car players do not open. And
-  `-x --audio-format m4a` without `-f "ba[ext=m4a]/ba/b"` takes YouTube's Opus
+  `-x --audio-format m4a` without `-f "ba[ext=m4a]/ba"` takes YouTube's Opus
   and re-encodes it: twice the size and a second loss of quality, while the
   AAC track was there to copy.
 - In a `-f` choice `+` binds tighter than `/`: `bv*+ba[language^=de]/ba`
