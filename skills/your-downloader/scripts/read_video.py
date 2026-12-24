@@ -77,6 +77,8 @@ def pick_track(info, lang, translated):
     manual = [k for k in (info.get("subtitles") or {}) if k != "live_chat"]
     auto = list(info.get("automatic_captions") or {})
     orig = [k for k in auto if k.endswith("-orig")]
+    if not want and len(orig) == 1:  # the site names no language, but its own recognition heard one
+        want = base(orig[0])
     if want:
         for k in manual:
             if k.lower() == want.lower():
@@ -102,7 +104,7 @@ def pick_track(info, lang, translated):
                                      "(add --translated to use it). Original tracks: {}".format(lang, ", ".join(have) or "none"))
             return None, False, "no {} transcript. Tracks: {}".format(lang, ", ".join(have) or "none")
     if manual:  # none in the video's own language: this one may be a translation
-        return manual[0], False, "no {}; took the subtitles in {}{}".format(
+        return manual[0], False, "no {}; took the subtitles in {}, maybe a translation{}".format(
             f"subtitles in the video's own language ({want})" if want else "language named by the site", manual[0],
             " (there are also: %s)" % ", ".join(manual[1:6]) if len(manual) > 1 else "") if want or len(manual) > 1 else ""
     if orig:
@@ -298,8 +300,10 @@ def read(url, a, extra):
         L += ["", "## Chapters", ""] + ["{} {}".format(hms(c["start_time"]), c.get("title") or "")
                                         for c in info["chapters"]]
     kind = ("automatic captions" if machine else "subtitles") if code else ""
-    L += ["", "# Transcript" + (f" ({code}, {kind})" if code else ""), "",
-          text or "(no transcript: %s)" % (note or "the track was empty")]
+    L += ["", "# Transcript" + (f" ({code}, {kind})" if code else ""), ""]
+    if text and "translation" in note:  # said in the file too: it is what gets quoted
+        L += [f"({note})", ""]
+    L += [text or "(no transcript: %s)" % (note or "the track was empty")]
     if a["comments"]:
         L += ["", "# Comments (%s, %d threads fetched)" % (a["sort"], sum(
             1 for c in comments if (c.get("parent") or "root") == "root")), "",
