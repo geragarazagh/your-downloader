@@ -101,8 +101,10 @@ def pick_track(info, lang, translated):
                 return None, False, ("no {} transcript; only a machine translation exists "
                                      "(add --translated to use it). Original tracks: {}".format(lang, ", ".join(have) or "none"))
             return None, False, "no {} transcript. Tracks: {}".format(lang, ", ".join(have) or "none")
-    if manual:
-        return manual[0], False, ""
+    if manual:  # none in the video's own language: this one may be a translation
+        return manual[0], False, "no {}; took the subtitles in {}{}".format(
+            f"subtitles in the video's own language ({want})" if want else "language named by the site", manual[0],
+            " (there are also: %s)" % ", ".join(manual[1:6]) if len(manual) > 1 else "") if want or len(manual) > 1 else ""
     if orig:
         # auto-dubbed videos carry several "-orig" tracks; without a known
         # language the first is a guess, so say which one was taken
@@ -141,8 +143,8 @@ def words_json3(path):
     return out
 
 
-def words_cues(path):
-    # WebVTT and SRT. Automatic captions repeat the previous line at the top of
+def words_cues(path, rolling):
+    # WebVTT and SRT. Automatic captions (ROLLING) repeat the previous line at the top of
     # every cue (rolling captions): a line equal to the last one kept is dropped.
     out, last, t = [], None, None
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -157,14 +159,14 @@ def words_cues(path):
         if t is None or not line.strip() or (i + 1 < len(lines) and "-->" in lines[i + 1]):
             continue
         txt = strip_tags(line)
-        if txt and txt != last:
+        if txt and not (rolling and txt == last):
             out.append((t, " " + txt))
             last = txt
     return out
 
 
-def transcript(path, chapters):
-    words = words_json3(path) if path.endswith(".json3") else words_cues(path)
+def transcript(path, chapters, rolling):
+    words = words_json3(path) if path.endswith(".json3") else words_cues(path, rolling)
     marks = sorted((c["start_time"], c.get("title") or "") for c in chapters or [])
     out, block, ci, start = [], [], 0, None
 
@@ -253,7 +255,7 @@ def read(url, a, extra):
             subs = [os.path.join(tmp, f) for f in os.listdir(tmp)
                     if f.startswith("sub.") and f.rsplit(".", 1)[-1] in ("json3", "vtt", "srt")]
             if subs:
-                text = transcript(subs[0], info.get("chapters"))
+                text = transcript(subs[0], info.get("chapters"), auto)
             else:
                 note = f"the {code} track came in a format this script does not read"
         # elsewhere the «automatic» list holds a site's ordinary tracks (pick_track)
@@ -262,13 +264,17 @@ def read(url, a, extra):
             note = "the transcript is automatic captions: words can be misheard"
         if note:
             print("note: {}: {}".format(info.get("title") or url, note), file=sys.stderr)
-        comments = []
+        comments, missed = [], ""
         if a["comments"]:
             n = a["comments"]
-            got = json.loads(ytdlp(["-J", "--write-comments", "--extractor-args",
-                                    "youtube:max_comments=%d,%d,%d,3;comment_sort=%s"
-                                    % (n + n // 2, n, n // 2, a["sort"]), "--", url], extra))
-            comments = got.get("comments") or []
+            try:
+                got = json.loads(ytdlp(["-J", "--write-comments", "--extractor-args",
+                                        "youtube:max_comments=%d,%d,%d,3;comment_sort=%s"
+                                        % (n + n // 2, n, n // 2, a["sort"]), "--", url], extra))
+                comments = got.get("comments") or []
+            except (RuntimeError, ValueError) as e:  # the text is here already: it is written, without them
+                missed = "(could not be read: %s)" % str(e).strip().splitlines()[-1]
+                print("note: {}: the comments {}".format(info.get("title") or url, missed.strip("()")), file=sys.stderr)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -297,7 +303,7 @@ def read(url, a, extra):
     if a["comments"]:
         L += ["", "# Comments (%s, %d threads fetched)" % (a["sort"], sum(
             1 for c in comments if (c.get("parent") or "root") == "root")), "",
-            comments_text(comments) or "(none)"]
+            comments_text(comments) or missed or "(none)"]
     path = free_path(a["out"], safe_name(info.get("title")))
     with open(path, "x", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")

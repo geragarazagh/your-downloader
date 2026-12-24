@@ -83,6 +83,10 @@ compare the bytes with the free space; tell the person when it is over 5 GB.
 | sponsor segments cut out (YouTube) | a video or sound row plus `--sponsorblock-remove sponsor,selfpromo` |
 | the video in another audio language (dubbed videos) | `-t mp4 -f "bv*+ba[language^=de]/bv*+ba/b"` with that language's code |
 
+The two sound rows delete the file they took the sound from. When this folder
+already holds the same title as a video, add `-k` to them: on a site without a
+separate sound track that file is the person's video.
+
 «Plays everywhere» is H.264 video with AAC sound in mp4, up to 1080p on
 YouTube. The highest quality on YouTube is usually AV1: it plays in browsers,
 VLC, recent phones and Macs with Apple M3 or newer, but not on older iPhones,
@@ -161,8 +165,10 @@ Only when the person asks for the playlist or several videos from it:
 - More than about 20 videos: add `-t sleep` (pauses between videos; YouTube
   blocks fast bulk downloads for an hour or more).
 - Only new videos on later runs: add
-  `--download-archive "FOLDER/archive.txt"`; yt-dlp records what it saved and
-  skips it next time.
+  `--download-archive "FOLDER/archive.txt"` from the first run on; yt-dlp
+  records what it saved and skips it next time. A channel's numbers count from
+  the newest and move with each new video: there name the files by date,
+  `%(upload_date)s - ` in place of `%(playlist_index)03d - `.
 - Only by date: `--dateafter 20260101` (YYYYMMDD).
 
 ## Subtitles
