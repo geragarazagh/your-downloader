@@ -78,14 +78,15 @@ compare the bytes with the free space; tell the person when it is over 5 GB.
 | only the sound, mp3 | `-f "ba[acodec^=mp3]/ba/b" -x --audio-format mp3 --audio-quality 0 --embed-thumbnail -o "%(title).150B (audio).%(ext)s"` |
 | subtitles inside the video | a video row plus `--embed-subs --sub-langs "en.*"` («Subtitles») |
 | only the subtitle file | `--skip-download --write-subs --sub-langs "en.*" --convert-subs srt` |
-| a part of the video, 1:30 to 2:45 | a video or sound row plus `--download-sections "*1:30-2:45" --no-embed-chapters`, and the name `-o "%(title).150B (%(section_start)d-%(section_end)d s).%(ext)s"` |
+| a part of the video, 1:30 to 2:45 | a video or sound row plus `--download-sections "*1:30-2:45" --no-embed-chapters`, and the name `-o "%(title).150B (%(section_start)d-%(section_end)d s).%(ext)s"`, for sound `-o "%(title).150B (%(section_start)d-%(section_end)d s, audio).%(ext)s"` |
 | the cover picture (thumbnail) | `--skip-download --write-thumbnail --convert-thumbnails jpg` |
 | sponsor segments cut out (YouTube) | a video or sound row plus `--sponsorblock-remove sponsor,selfpromo` |
 | the video in another audio language (dubbed videos) | `-t mp4 -f "bv*+ba[language^=de]/bv*+ba/b"` with that language's code |
 
 A sound row keeps ` (audio)` in every name, in a part's or a playlist's too:
 under the name of a video saved before, yt-dlp takes the sound out of that very
-video and deletes it. Leave it out only in a folder of its own.
+video and deletes it. For a YouTube link leave `/b` out of a sound row: sound
+alone is always there, and when it is not, yt-dlp is too old («When it fails»).
 
 «Plays everywhere» is H.264 video with AAC sound in mp4, up to 1080p on
 YouTube. The highest quality on YouTube is usually AV1: it plays in browsers,
@@ -154,7 +155,8 @@ thread, else the id of the comment it answers).
 Only when the person asks for the playlist or several videos from it:
 
 - Replace `--no-playlist` with `--yes-playlist`, and the name with
-  `-o "%(playlist_title)s/%(playlist_index)03d - %(title).150B.%(ext)s"`:
+  `-o "%(playlist_title)s/%(playlist_index)03d - %(title).150B.%(ext)s"`
+  (with a sound row `… - %(title).150B (audio).%(ext)s"`):
   the files land numbered in one folder.
 - The first N: `-I 1:N`. Items 3, 5 and 10 to 12: `-I 3,5,10:12`. A channel lists its
   newest first; a playlist has its owner's order, often oldest first: its last
@@ -282,7 +284,7 @@ them.
 - A file with the same name already in the folder is taken as downloaded and
   skipped, and its path is printed anyway, even when it is another video with
   the same title. If the file was there before the command, or its length does
-  not match, download again with `-o "%(title).150B [%(id)s].%(ext)s"`. A part of a video saved under the
+  not match, download again with `-o "%(title).150B [%(id)s].%(ext)s"` (sound: `[%(id)s] (audio)`). A part of a video saved under the
   plain title would hide the whole video later: parts get their own name
   (the table's row).
 - `--download-sections` copies the whole video's chapters into the part, with

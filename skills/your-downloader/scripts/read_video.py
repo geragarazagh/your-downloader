@@ -74,6 +74,9 @@ def pick_track(info, lang, translated):
     """Return (code, automatic, note). Manual subtitles beat automatic captions;
     of automatic ones only the original (the "-orig" track) unless allowed."""
     want = lang or info.get("language") or ""
+    own = info.get("language") or ""
+    # uploaded subtitles in another language than the video's are somebody's translation
+    other = lambda k: "the video's own language is %s: these subtitles are maybe a translation" % own if own and base(k) != base(own) else ""
     manual = [k for k in (info.get("subtitles") or {}) if k != "live_chat"]
     auto = list(info.get("automatic_captions") or {})
     orig = [k for k in auto if k.endswith("-orig")]
@@ -82,10 +85,10 @@ def pick_track(info, lang, translated):
     if want:
         for k in manual:
             if k.lower() == want.lower():
-                return k, False, ""
+                return k, False, other(k)
         for k in manual:
             if base(k) == base(want):
-                return k, False, ""
+                return k, False, other(k)
         for k in orig:
             if base(k) == base(want):
                 return k, True, ""
