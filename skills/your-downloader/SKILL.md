@@ -75,7 +75,7 @@ compare the bytes with the free space; tell the person when it is over 5 GB.
 | the same, smaller: at most 720p or 480p | `-t mp4 -f "bv*+ba/b[ext=mp4]/b" -S res:720` (or `res:480`) |
 | the highest quality, 4K | `-f "bv*+ba/b" -S res,fps,acodec:aac --merge-output-format mp4` |
 | only the sound, m4a (no quality lost) | `-f "ba[ext=m4a]/ba" -x --audio-format m4a --embed-thumbnail` |
-| only the sound, mp3 | `-f ba -x --audio-format mp3 --audio-quality 0 --embed-thumbnail` |
+| only the sound, mp3 | `-f "ba[acodec^=mp3]/ba" -x --audio-format mp3 --audio-quality 0 --embed-thumbnail` |
 | subtitles inside the video | a video row plus `--embed-subs --sub-langs "en.*"` («Subtitles») |
 | only the subtitle file | `--skip-download --write-subs --sub-langs "en.*" --convert-subs srt` |
 | a part of the video, 1:30 to 2:45 | a video or sound row plus `--download-sections "*1:30-2:45" --no-embed-chapters`, and the name `-o "%(title).150B (%(section_start)d-%(section_end)d s).%(ext)s"` |
@@ -83,8 +83,8 @@ compare the bytes with the free space; tell the person when it is over 5 GB.
 | sponsor segments cut out (YouTube) | a video or sound row plus `--sponsorblock-remove sponsor,selfpromo` |
 | the video in another audio language (dubbed videos) | `-t mp4 -f "bv*+ba[language^=de]/bv*+ba/b"` with that language's code |
 
-`Requested format is not available` in a sound row: the site has no separate
-sound track. Put `-f b -k` in place of the row's `-f …`: the sound is taken out
+`Requested format is not available` in a sound row, not on YouTube (there yt-dlp
+is too old, «When it fails»): the site has no separate sound track. Put `-f b -k` in place of the row's `-f …`: the sound is taken out
 of the whole video, and `-k` keeps that video, which may be the one the person
 saved before (without it yt-dlp deletes it). Say that the video lies there too.
 
