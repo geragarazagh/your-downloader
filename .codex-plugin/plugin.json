@@ -1,6 +1,6 @@
 {
   "name": "your-downloader",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Downloads video, audio, subtitles and comments from YouTube and other sites with yt-dlp.",
   "author": {
     "name": "Herman Harazha",
@@ -28,7 +28,7 @@
       "Save only the audio of this video as mp3.",
       "What is this video about, and what do the top comments say?"
     ],
-    "brandColor": "#fa002a",
-    "brandColorDark": "#fa002a"
+    "brandColor": "#ff1255",
+    "brandColorDark": "#ff1255"
   }
 }
