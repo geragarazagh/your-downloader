@@ -2,7 +2,7 @@
 
 # Your Downloader
 
-Downloads video, audio, subtitles and comments from YouTube and other sites with yt-dlp.
+Downloads video, audio, subtitles and comments from YouTube and other sites.
 
 ## Install
 
